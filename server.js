@@ -386,6 +386,6 @@ io.on("connection", (socket) => {
   socket.emit("init", devices)
 })
 
-server.listen(3000, "0.0.0.0", () => {
-  console.log("Serveur RIA actif sur le port 3000")
+server.listen(3001, "0.0.0.0", () => {
+  console.log("Serveur RIA actif sur le port 3001")
 })
